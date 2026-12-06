@@ -159,7 +159,7 @@
     battle.querySelector('.battle-monster .battle-label').textContent = options.demo ? 'MONSTER' : 'YOUR FOE';
     byId('battle-status').textContent = 'The shadows gather...';
     byId('battle-result').textContent = '';
-    battleContinue.innerHTML = options.demo ? 'View result <span aria-hidden="true">→</span>' : 'Next adventure <span aria-hidden="true">→</span>';
+    battleContinue.innerHTML = options.demo ? 'View result <span aria-hidden="true">→</span>' : game.status === 'playing' && !game.deck.length ? 'Continue <span aria-hidden="true">→</span>' : 'Next adventure <span aria-hidden="true">→</span>';
     battleContinue.hidden = true;
     battle.showModal();
     window.BattleSound.play(result.outcome);

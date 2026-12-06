@@ -150,6 +150,16 @@ test('next adventure deals a new room without losing unplayed cards or player pr
   assert.equal(rules.nextAdventure(game), false);
 });
 
+test('continuing after a final-room fight preserves the remaining cards', () => {
+  const game = state([card('clubs', 2), card('diamonds', 10), card('hearts', 5)]);
+  assert.equal(rules.fight(game, 'clubs-2', 'diamonds-10').outcome, 'victory');
+  assert.equal(rules.nextAdventure(game), false);
+  assert.deepEqual(game.room.map((item) => item.id), ['hearts-5']);
+  assert.equal(game.turn, 1);
+  assert.equal(rules.playCard(game, 'hearts-5'), true);
+  assert.equal(game.status, 'won');
+});
+
 test('avoiding a room moves its cards to the bottom and cannot be repeated', () => {
   const game = rules.newGame(() => 0.5);
   const room = game.room.map((item) => item.id);

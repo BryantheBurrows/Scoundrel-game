@@ -99,7 +99,9 @@
   }
 
   function stopBoast() {
-    if (root.speechSynthesis) root.speechSynthesis.cancel();
+    try {
+      if (root.speechSynthesis) root.speechSynthesis.cancel();
+    } catch (error) {}
   }
 
   const api = { play, boast, stopBoast, setEnabled, isEnabled: () => enabled };

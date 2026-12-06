@@ -164,7 +164,7 @@
   }
 
   function nextAdventure(game) {
-    if (game.status !== 'playing') return false;
+    if (game.status !== 'playing' || !game.deck.length) return false;
     const eligibleCards = game.deck.length;
     const remainingCards = game.room;
     game.deck.push(...remainingCards);

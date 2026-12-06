@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1e2924">
-  <meta name="description" content="A solitary dungeon crawl played with a deck of cards.">
-  <title>Scoundrel | A solitaire dungeon crawl</title>
+  <meta name="description" content="Explore a card-based dungeon or face the Warden in Dungeon Duel and Cursed Rooms.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Scoundrel | Dungeon Card Game">
+  <meta property="og:description" content="Explore a card-based dungeon or face the Warden in Dungeon Duel and Cursed Rooms.">
+  <title>Scoundrel | Dungeon Card Game</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +23,7 @@
   <script defer src="effects.bundle.js"></script>
 </head>
 <body>
+  <noscript><p class="noscript-warning">JavaScript is required to play Scoundrel. Enable it and reload the page.</p></noscript>
   <header class="topbar">
     <a class="brand" href="#" aria-label="Scoundrel home"><span class="brand-mark">S<span>✦</span></span><span>SCOUNDREL<small>THE SOLITAIRE DUNGEON CRAWL</small></span></a>
     <div class="top-actions"><button class="text-button" id="rules-open">How to play <span aria-hidden="true">↗</span></button><button class="new-game" id="new-game">New game <span aria-hidden="true">↻</span></button></div>
@@ -88,7 +92,7 @@
     </section>
   </main>
 
-  <dialog id="rules-dialog" aria-labelledby="rules-title"><div class="dialog-inner"><div class="dialog-top"><span class="eyebrow">THE FIELD GUIDE</span><button class="close-button" id="rules-close" aria-label="Close rules">×</button></div><h2 id="rules-title">How to play<span>.</span></h2><p class="dialog-intro">A dungeon, a deck, and one very brave adventurer.</p><div class="rules-grid"><div><span>01</span><h3>Enter the dungeon</h3><p>Begin with 20 health. Each new room has a weapon, a monster and a potion. When needed, copies of previously seen cards are added. After a fight, choose Next adventure to deal a fresh room; unplayed cards return to the dungeon. You can also face three cards to carry a remaining card into the next room.</p></div><div><span>02</span><h3>Face your foes</h3><p>Card values stay hidden until you choose a monster and a weapon and enter battle. The higher value wins; equal values draw. If the monster wins, you lose health equal to the difference. Jack, Queen, King and Ace count as 11, 12, 13 and 14.</p></div><div><span>03</span><h3>Choose your gear</h3><p>Choose a diamond from the room or your previously revealed equipped weapon. A room weapon replaces your old one. If no weapon is available, fight barehanded with a value of zero.</p></div><div><span>04</span><h3>Take a breath</h3><p>Hearts are potions. Their value is revealed when used. Use one per room to restore health, up to 20. Any other potion in that room is discarded without healing.</p></div><div><span>05</span><h3>Know when to run</h3><p>At the start of a room, you may avoid it, putting its cards at the bottom of the deck. You can't avoid two rooms in a row.</p></div><div><span>06</span><h3>See it through</h3><p>Clear the dungeon to win; your score is your remaining health. If your health reaches zero, your score is the negative sum of the undefeated monsters still in the dungeon. Next adventure starts a new game after a win or loss.</p></div></div><button class="dialog-done" id="rules-done">Back to the dungeon <span>→</span></button></div></dialog>
+  <dialog id="rules-dialog" aria-labelledby="rules-title"><div class="dialog-inner"><div class="dialog-top"><span class="eyebrow">THE FIELD GUIDE</span><button class="close-button" id="rules-close" aria-label="Close rules">×</button></div><h2 id="rules-title">How to play<span>.</span></h2><p class="dialog-intro">A dungeon, a deck, and one very brave adventurer.</p><div class="rules-grid"><div><span>01</span><h3>Enter the dungeon</h3><p>Begin with 20 health. Each new room has a weapon, a monster and a potion. When needed, copies of previously seen cards are added. After a fight, choose Next adventure to deal a fresh room; unplayed cards return to the dungeon. You can also face three cards to carry a remaining card into the next room. When the deck is empty, finish the cards in the final room.</p></div><div><span>02</span><h3>Face your foes</h3><p>Card values stay hidden until you choose a monster and a weapon and enter battle. The higher value wins; equal values draw. If the monster wins, you lose health equal to the difference. Jack, Queen, King and Ace count as 11, 12, 13 and 14.</p></div><div><span>03</span><h3>Choose your gear</h3><p>Choose a diamond from the room or your previously revealed equipped weapon. A room weapon replaces your old one. If no weapon is available, fight barehanded with a value of zero.</p></div><div><span>04</span><h3>Take a breath</h3><p>Hearts are potions. Their value is revealed when used. Use one per room to restore health, up to 20. Any other potion in that room is discarded without healing.</p></div><div><span>05</span><h3>Know when to run</h3><p>At the start of a room, you may avoid it, putting its cards at the bottom of the deck. You can't avoid two rooms in a row.</p></div><div><span>06</span><h3>See it through</h3><p>Clear the dungeon to win; your score is your remaining health. If your health reaches zero, your score is the negative sum of the undefeated monsters still in the dungeon. Next adventure starts a new game after a win or loss.</p></div></div><button class="dialog-done" id="rules-done">Back to the dungeon <span>→</span></button></div></dialog>
   <dialog id="battle-dialog" class="battle-dialog" aria-labelledby="battle-title" aria-describedby="battle-result">
     <div class="battle-inner">
       <div class="ambient-light" aria-hidden="true"></div>

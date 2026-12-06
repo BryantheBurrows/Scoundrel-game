@@ -88,3 +88,13 @@ test('winner boasts respect mute and draws stay silent', () => {
   assert.equal(sound.boast('victory'), false);
   assert.equal(spoken.length, 2);
 });
+
+test('speech cancellation failures do not interrupt gameplay or muting', () => {
+  for (const speechSynthesis of [{}, { cancel: () => { throw new Error('Unavailable'); } }]) {
+    const environment = { speechSynthesis };
+    vm.runInNewContext(fs.readFileSync(require.resolve('./sound.js'), 'utf8'), environment);
+    assert.doesNotThrow(() => environment.BattleSound.stopBoast());
+    assert.doesNotThrow(() => environment.BattleSound.setEnabled(false));
+    assert.equal(environment.BattleSound.isEnabled(), false);
+  }
+});
