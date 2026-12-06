@@ -6,9 +6,11 @@ Explore a dungeon on your own, or challenge the Warden in two local demo modes. 
 
 ## Play
 
+Play online at [Scoundrel on GitHub Pages](https://bryantheburrows.github.io/Scoundrel-game/).
+
 Open [index.html](index.html) in a modern browser with JavaScript enabled. No installation, account, server, or build step is required. All three modes run locally; Dungeon Duel and Cursed Rooms are demos against a fictional opponent, not online multiplayer.
 
-Use the mode selector to switch between games. Solo adventures and demo matches automatically resume in the current browser when local storage is available. New players can choose a guided first fight, which can also be started from **Settings** when a monster is available.
+Use the mode selector to switch between games. Illustrated cards show their suit and category while keeping their values hidden until the encounter. Solo adventures and demo matches automatically resume in the current browser when local storage is available. New players can choose a guided first fight, which can also be started from **Settings** when a monster is available.
 
 In **Settings**, save or restore a separate solo checkpoint; adjust volume, sound effects, optional ambient music, and spoken boasts; reduce motion or graphics effects; and enable larger text, higher contrast, and colorblind-friendly suit borders. Challenging difficulty starts new solo adventures with 15 health instead of 20. Spanish navigation and core guidance are available as a partial translation; detailed game text remains in English.
 

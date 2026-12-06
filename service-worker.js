@@ -1,4 +1,4 @@
-const CACHE = 'scoundrel-v13';
+const CACHE = 'scoundrel-v14';
 const FILES = [
   './', './index.html', './table.css', './game.js', './replay.js', './replay-ui.js', './sound.js', './progress.js', './analytics.js', './locale.js', './experience.js', './app.js',
   './multiplayer.js', './demo-opponent.js', './online.js', './controller.js', './effects.bundle.js', './pwa.js', './manifest.webmanifest', './favicon.svg',

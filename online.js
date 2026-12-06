@@ -55,7 +55,7 @@
 
   function cardMarkup(side) {
     const symbol = side === 'monster' ? '♠' : '♦';
-    return `<p class="online-card-caption">CHOOSE A HIDDEN ${side.toUpperCase()}</p><div class="online-cards">${[0, 1, 2].map((index) => `<button type="button" class="playing-card ${side === 'monster' ? 'spades' : 'diamonds'} ${selectedCard === index ? 'selected' : ''}" data-online-card="${index}" aria-pressed="${selectedCard === index}" aria-label="${side} card ${index + 1}"><span class="card-art"><img src="${window.ScoundrelCardImage({ suit: side === 'monster' ? 'spades' : 'diamonds', id: `${mode}-${side}-${index}` }, matches[mode].artSeed)}" alt="" loading="lazy" decoding="async"></span><span class="card-corner"><b>?</b><span>${symbol}</span></span><span class="card-type">${side}</span></button>`).join('')}</div>`;
+    return `<p class="online-card-caption">CHOOSE A HIDDEN ${side.toUpperCase()}</p><div class="online-cards">${[0, 1, 2].map((index) => `<button type="button" class="playing-card ${side === 'monster' ? 'spades' : 'diamonds'} ${selectedCard === index ? 'selected' : ''}" data-online-card="${index}" aria-pressed="${selectedCard === index}" aria-label="${side} card ${index + 1}"><span class="card-art"><img src="${window.ScoundrelCardImage({ suit: side === 'monster' ? 'spades' : 'diamonds', id: `${mode}-${side}-${index}` }, matches[mode].artSeed)}" alt="" loading="lazy" decoding="async"></span><span class="card-corner"><span>${symbol}</span></span><span class="card-type">${side}</span></button>`).join('')}</div>`;
   }
 
   function revealMarkup(result) {

@@ -71,7 +71,7 @@
       const type = names[card.suit];
       const disabled = game.status !== 'playing' || gameRules.canAdvance(game);
       const active = selected === card.id || selectedWeapon === card.id;
-      return `<button class="playing-card ${card.suit} ${active ? 'selected' : ''}" data-card="${card.id}" ${disabled ? 'disabled' : ''} aria-pressed="${active}" aria-label="${type}, card ${index + 1}${active ? ', selected' : ''}" style="--card-index:${index}"><span class="card-art"><img src="${cardImage(card)}" alt="" loading="lazy" decoding="async"></span><span class="card-corner"><b>?</b><span>${symbols[card.suit]}</span></span><span class="card-type">${type}</span><span class="card-bottom"><span>${symbols[card.suit]}</span><b>?</b></span></button>`;
+      return `<button class="playing-card ${card.suit} ${active ? 'selected' : ''}" data-card="${card.id}" ${disabled ? 'disabled' : ''} aria-pressed="${active}" aria-label="${type}, card ${index + 1}${active ? ', selected' : ''}" style="--card-index:${index}"><span class="card-art"><img src="${cardImage(card)}" alt="" loading="lazy" decoding="async"></span><span class="card-corner"><span>${symbols[card.suit]}</span></span><span class="card-type">${type}</span><span class="card-bottom"><span>${symbols[card.suit]}</span></span></button>`;
     }).join('');
     byId('log').replaceChildren(...game.log.slice(0, 3).map((entry, index) => {
       const item = document.createElement('li');
