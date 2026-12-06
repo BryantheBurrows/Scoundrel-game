@@ -26,7 +26,7 @@ When served over HTTPS or localhost, Scoundrel can be installed from a compatibl
 
 ### Solo Adventure
 
-Start with 20 health (15 on challenging difficulty) and clear the dungeon. Each room includes a weapon, a monster, and a potion; when a category runs out, previously seen cards can be copied into new rooms.
+Start with 20 health (15 on challenging difficulty) and clear the dungeon. Each newly dealt room has four cards, including a weapon, a monster, and a potion; when cards run out, cards can be copied into new rooms.
 
 - Select a monster and a weapon to reveal their values in battle. The higher value wins; a draw causes no damage. A stronger monster deals the difference in damage.
 - Use one potion per room to restore health, up to 20. Choose an equipped weapon or a weapon in the room; fight barehanded when none is available.

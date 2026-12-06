@@ -51,7 +51,7 @@ test('weapons reduce damage against any monster', () => {
   assert.equal(rules.canAdvance(game), true);
   assert.equal(rules.playCard(game, 'clubs-9'), false);
   rules.advance(game);
-  assert.deepEqual(game.room.map((item) => item.id).sort(), ['clubs-9', 'hearts-2', 'recycled-weapon-1']);
+  assert.deepEqual(game.room.map((item) => item.id).sort(), ['clubs-9', 'hearts-2', 'recycled-monster-2', 'recycled-weapon-1']);
   assert.equal(game.room.find((item) => item.suit === 'diamonds').value, 8);
 });
 
@@ -204,6 +204,7 @@ test('every room in a complete descent has all three categories', () => {
     const game = rules.newGame(() => seed / 10);
     let rooms = 0;
     while (game.status === 'playing') {
+      assert.equal(game.room.length, 4);
       assert.ok(game.room.some((item) => item.suit === 'diamonds'));
       assert.ok(game.room.some(rules.isMonster));
       assert.ok(game.room.some((item) => item.suit === 'hearts'));

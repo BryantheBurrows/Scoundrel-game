@@ -92,6 +92,12 @@
       }
     }
     while (game.room.length < 4 && game.deck.length) game.room.push(game.deck.shift());
+    while (game.room.length < 4) {
+      const previous = game.room[0];
+      const category = isMonster(previous) ? 'monster' : previous.suit === 'diamonds' ? 'weapon' : 'potion';
+      game.recycledCards = (game.recycledCards || 0) + 1;
+      game.room.push({ id: `recycled-${category}-${game.recycledCards}`, suit: previous.suit, value: previous.value });
+    }
     game.seenCards = [...(game.seenCards || []), ...game.room];
     game.actions = 0;
     game.potionUsed = false;
