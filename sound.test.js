@@ -1,0 +1,90 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+function createSound(withAudio = true) {
+  const starts = [];
+  const targets = [];
+  class Parameter {
+    setValueAtTime() {}
+    exponentialRampToValueAtTime() {}
+    setTargetAtTime(value) { targets.push(value); }
+  }
+  class AudioNode {
+    constructor() { this.gain = new Parameter(); this.frequency = new Parameter(); this.Q = { value: 0 }; }
+    connect() {}
+    start(time) { starts.push(time); }
+    stop() {}
+  }
+  class AudioContext {
+    constructor() { this.currentTime = 0; this.sampleRate = 8000; this.state = 'running'; this.destination = {}; }
+    createGain() { return new AudioNode(); }
+    createOscillator() { return new AudioNode(); }
+    createBiquadFilter() { return new AudioNode(); }
+    createBufferSource() { return new AudioNode(); }
+    createBuffer(channels, length) { return { getChannelData: () => new Float32Array(length) }; }
+  }
+  const environment = withAudio ? { AudioContext } : {};
+  vm.runInNewContext(fs.readFileSync(require.resolve('./sound.js'), 'utf8'), environment);
+  return { sound: environment.BattleSound, starts, targets };
+}
+
+test('battle audio schedules a buildup before the effects', () => {
+  const { sound, starts } = createSound();
+  assert.equal(sound.play(), true);
+  assert.ok(starts.some((time) => time < 1));
+  assert.ok(starts.some((time) => time > 1.5 && time < 3));
+});
+
+test('only defeat schedules the monster cackle', () => {
+  const defeat = createSound();
+  const victory = createSound();
+  defeat.sound.play('defeat');
+  victory.sound.play('victory');
+  assert.ok(defeat.starts.some((time) => time > 3.3));
+  assert.ok(victory.starts.every((time) => time < 3.3));
+  defeat.sound.setEnabled(false);
+  const count = defeat.starts.length;
+  assert.equal(defeat.sound.play('defeat'), false);
+  assert.equal(defeat.starts.length, count);
+});
+
+test('muting silences current audio and prevents future playback', () => {
+  const { sound, starts, targets } = createSound();
+  sound.play();
+  const count = starts.length;
+  sound.setEnabled(false);
+  assert.equal(sound.isEnabled(), false);
+  assert.equal(targets.at(-1), 0);
+  assert.equal(sound.play(), false);
+  assert.equal(starts.length, count);
+  sound.setEnabled(true);
+  assert.equal(targets.at(-1), 0.65);
+  assert.equal(sound.play(), true);
+});
+
+test('missing browser audio support does not interrupt the game', () => {
+  const { sound } = createSound(false);
+  assert.equal(sound.play(), false);
+  assert.equal(sound.boast('victory'), false);
+});
+
+test('winner boasts respect mute and draws stay silent', () => {
+  const spoken = [];
+  let cancelled = 0;
+  class Utterance { constructor(text) { this.text = text; } }
+  const environment = { SpeechSynthesisUtterance: Utterance, speechSynthesis: { speak: (utterance) => spoken.push(utterance.text), cancel: () => { cancelled += 1; } } };
+  vm.runInNewContext(fs.readFileSync(require.resolve('./sound.js'), 'utf8'), environment);
+  const { BattleSound: sound } = environment;
+  assert.equal(sound.boast('victory'), true);
+  assert.equal(sound.boast('defeat'), true);
+  assert.deepEqual(spoken, ['My blade claims another soul.', 'Your strength belongs to me.']);
+  assert.equal(sound.boast('draw'), false);
+  sound.setEnabled(false);
+  assert.equal(cancelled, 1);
+  assert.equal(sound.boast('victory'), false);
+  assert.equal(spoken.length, 2);
+});
