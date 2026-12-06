@@ -18,6 +18,7 @@
   let selectedCurse = 'weaken';
   let boost = false;
   let chosenSide = 'weapon';
+  let titleState = '';
   let matches = {};
   try {
     const saved = JSON.parse(localStorage.getItem('scoundrel-demo-matches') || '{}');
@@ -32,10 +33,15 @@
   function showMessage(text) { message.textContent = text; }
 
   function setMode(next) {
+    if (mode !== next) titleState = '';
     mode = next;
     const invalidMatch = matches[mode] && !demo.valid(matches[mode], mode);
     if (invalidMatch) { delete matches[mode]; saveMatches(); }
     state = matches[mode] ? demo.view(matches[mode]) : null;
+    if (state && (typeof matches[mode].artSeed !== 'string' || !matches[mode].artSeed)) {
+      matches[mode].artSeed = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      saveMatches();
+    }
     resetChoice();
     showMessage(invalidMatch ? 'The saved match could not be restored. Start a new match.' : '');
     byId('solo-view').hidden = mode !== 'solo';
@@ -48,9 +54,8 @@
   }
 
   function cardMarkup(side) {
-    const image = side === 'monster' ? 'assets/spade-2.jpg' : 'assets/diamond-2.jpg';
     const symbol = side === 'monster' ? '♠' : '♦';
-    return `<p class="online-card-caption">CHOOSE A HIDDEN ${side.toUpperCase()}</p><div class="online-cards">${[0, 1, 2].map((index) => `<button type="button" class="playing-card ${side === 'monster' ? 'spades' : 'diamonds'} ${selectedCard === index ? 'selected' : ''}" data-online-card="${index}" aria-pressed="${selectedCard === index}" aria-label="${side} card ${index + 1}"><span class="card-art"><img src="${image}" alt="" loading="lazy" decoding="async"></span><span class="card-corner"><b>?</b><span>${symbol}</span></span><span class="card-type">${side}</span></button>`).join('')}</div>`;
+    return `<p class="online-card-caption">CHOOSE A HIDDEN ${side.toUpperCase()}</p><div class="online-cards">${[0, 1, 2].map((index) => `<button type="button" class="playing-card ${side === 'monster' ? 'spades' : 'diamonds'} ${selectedCard === index ? 'selected' : ''}" data-online-card="${index}" aria-pressed="${selectedCard === index}" aria-label="${side} card ${index + 1}"><span class="card-art"><img src="${window.ScoundrelCardImage({ suit: side === 'monster' ? 'spades' : 'diamonds', id: `${mode}-${side}-${index}` }, matches[mode].artSeed)}" alt="" loading="lazy" decoding="async"></span><span class="card-corner"><b>?</b><span>${symbol}</span></span><span class="card-type">${side}</span></button>`).join('')}</div>`;
   }
 
   function revealMarkup(result) {
@@ -66,7 +71,15 @@
 
   function render() {
     if (mode === 'solo') return;
-    byId('online-title').innerHTML = `${titles[mode]}<span>.</span>`;
+    const title = byId('online-title');
+    title.textContent = titles[mode];
+    const nextTitleState = `${mode}:${matches[mode] ? matches[mode].artSeed : 'setup'}:${state ? state.round : 0}`;
+    if (titleState !== nextTitleState) {
+      titleState = nextTitleState;
+      title.classList.remove('room-title-enter');
+      void title.offsetWidth;
+      title.classList.add('room-title-enter');
+    }
     byId('online-subtitle').textContent = state ? `Round ${state.round} · You are ${state.side === 'weapon' ? 'the weapon' : 'the monster'}.` : summaries[mode];
     byId('online-leave').hidden = !matches[mode];
     if (!state) { setup(); return; }
@@ -113,8 +126,10 @@
         window.ScoundrelExperience.recordFight(playerOutcome);
         const boast = { victory: '“My blade claims another soul.”', defeat: '“Your strength belongs to me.”', draw: 'Neither side yields.' }[outcome];
         const curse = result.curse ? ` Curse: ${curseNames[result.curse]}.` : '';
-        window.ScoundrelBattle.show({ weapon: { suit: 'diamonds', value: result.weapon }, monster: { suit: 'spades', value: result.monster }, outcome }, {
+        const selectedId = `${mode}-${state.side}-${action.card}`;
+        window.ScoundrelBattle.show({ weapon: { suit: 'diamonds', value: result.weapon, id: state.side === 'weapon' ? selectedId : undefined }, monster: { suit: 'spades', value: result.monster, id: state.side === 'monster' ? selectedId : undefined }, outcome }, {
           demo: true,
+          artSeed: matches[mode].artSeed,
           weaponName: `${result.weapon} of diamonds · total ${result.weaponTotal}`,
           monsterName: `${result.monster} of spades · total ${result.monsterTotal}`,
           resultText: `${boast}${curse}`,

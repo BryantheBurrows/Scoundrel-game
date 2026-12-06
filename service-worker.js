@@ -1,10 +1,10 @@
-const CACHE = 'scoundrel-v9';
+const CACHE = 'scoundrel-v13';
 const FILES = [
   './', './index.html', './table.css', './game.js', './replay.js', './replay-ui.js', './sound.js', './progress.js', './analytics.js', './locale.js', './experience.js', './app.js',
   './multiplayer.js', './demo-opponent.js', './online.js', './controller.js', './effects.bundle.js', './pwa.js', './manifest.webmanifest', './favicon.svg',
-  './assets/deck.jpg', './assets/club-1.jpg', './assets/club-2.jpg', './assets/club-3.jpg',
-  './assets/spade-1.jpg', './assets/spade-2.jpg', './assets/spade-3.jpg', './assets/diamond-1.jpg',
-  './assets/diamond-2.jpg', './assets/diamond-3.jpg', './assets/heart.jpg', './assets/icon-192.png', './assets/icon-512.png'
+  './assets/01_Crossbow.jpg', './assets/02_Sword.jpg', './assets/03_Axe.jpg', './assets/04_Mace.jpg',
+  './assets/05_Goblin.jpg', './assets/06_Skeleton.jpg', './assets/07_Orc.jpg', './assets/08_Demon.jpg',
+  './assets/09_Poison_Potion.jpg', './assets/icon-192.png', './assets/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {

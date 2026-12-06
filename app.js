@@ -14,15 +14,25 @@
   } catch { game = newSoloGame(); }
   let selected = null;
   let selectedWeapon = null;
+  let roomTitleState = '';
 
-  function cardImage(card) {
-    if (card.suit === 'hearts') return 'assets/heart.jpg';
-    const suit = { clubs: 'club', spades: 'spade', diamonds: 'diamond' }[card.suit];
-    const tier = card.suit === 'diamonds'
-      ? (card.value <= 4 ? 1 : card.value <= 7 ? 2 : 3)
-      : (card.value <= 5 ? 1 : card.value <= 10 ? 2 : 3);
-    return `assets/${suit}-${tier}.jpg`;
+  function animateRoomTitle() {
+    const title = byId('room-title');
+    title.classList.remove('room-title-enter');
+    void title.offsetWidth;
+    title.classList.add('room-title-enter');
   }
+
+  function cardImage(card, seed = game.runId) {
+    const images = card.suit === 'hearts' ? ['09_Poison_Potion.jpg'] : card.suit === 'diamonds'
+      ? ['01_Crossbow.jpg', '02_Sword.jpg', '03_Axe.jpg', '04_Mace.jpg']
+      : ['05_Goblin.jpg', '06_Skeleton.jpg', '07_Orc.jpg', '08_Demon.jpg'];
+    const identity = `${seed}:${card.id || `${card.suit}-${card.value}`}`;
+    let hash = 2166136261;
+    for (const character of identity) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+    return `assets/${images[(hash >>> 0) % images.length]}`;
+  }
+  window.ScoundrelCardImage = cardImage;
 
   function rank(card) { return ranks[card.value] || card.value; }
   function cardName(card) { return `${rank(card)}${symbols[card.suit]}`; }
@@ -48,7 +58,9 @@
     byId('weapon-slot').innerHTML = game.weapon ? `<span class="weapon-icon armed">♦</span><span><strong>${cardName(game.weapon)} weapon</strong><small>Base protection: ${game.weapon.value}</small></span>` : '<span class="weapon-icon">⚔</span><span><strong>Empty handed</strong><small>No weapon equipped</small></span>';
     byId('weapon-caption').textContent = game.weapon ? 'Ready for the next encounter.' : 'A good blade makes all the difference.';
     const finalRoom = game.deck.length === 0;
-    byId('room-title').innerHTML = game.status === 'won' ? 'Dungeon cleared<span>.</span>' : game.status === 'lost' ? 'The descent ends<span>.</span>' : 'Enter the room<span>.</span>';
+    byId('room-title').textContent = game.status === 'won' ? 'Dungeon cleared' : game.status === 'lost' ? 'The descent ends' : 'Enter the room';
+    const nextTitleState = `${game.runId}:${game.turn}:${game.status}`;
+    if (roomTitleState !== nextTitleState) { roomTitleState = nextTitleState; animateRoomTitle(); }
     byId('room-description').textContent = game.status === 'won' ? 'You made it through the dungeon.' : game.status === 'lost' ? 'Your adventure has come to an end.' : 'Choose your encounters wisely.';
     byId('encounter-count').textContent = finalRoom ? `${game.room.length} CARD${game.room.length === 1 ? '' : 'S'} REMAINING` : `${Math.min(game.actions, 3)} / 3 ENCOUNTERS`;
     byId('room-instruction').textContent = game.status === 'won' ? 'DUNGEON CLEARED' : game.status === 'lost' ? 'ADVENTURE OVER' : gameRules.canAdvance(game) ? 'ROOM COMPLETE' : finalRoom ? 'THE FINAL ROOM' : 'CHOOSE YOUR ENCOUNTERS';
@@ -59,7 +71,7 @@
       const type = names[card.suit];
       const disabled = game.status !== 'playing' || gameRules.canAdvance(game);
       const active = selected === card.id || selectedWeapon === card.id;
-      return `<button class="playing-card ${card.suit} ${active ? 'selected' : ''}" data-card="${card.id}" ${disabled ? 'disabled' : ''} aria-pressed="${active}" aria-label="${type}, card ${index + 1}${active ? ', selected' : ''}" style="--card-index:${index}"><span class="card-art"><img src="${cardImage({ ...card, value: 6 })}" alt="" loading="lazy" decoding="async"></span><span class="card-corner"><b>?</b><span>${symbols[card.suit]}</span></span><span class="card-type">${type}</span><span class="card-bottom"><span>${symbols[card.suit]}</span><b>?</b></span></button>`;
+      return `<button class="playing-card ${card.suit} ${active ? 'selected' : ''}" data-card="${card.id}" ${disabled ? 'disabled' : ''} aria-pressed="${active}" aria-label="${type}, card ${index + 1}${active ? ', selected' : ''}" style="--card-index:${index}"><span class="card-art"><img src="${cardImage(card)}" alt="" loading="lazy" decoding="async"></span><span class="card-corner"><b>?</b><span>${symbols[card.suit]}</span></span><span class="card-type">${type}</span><span class="card-bottom"><span>${symbols[card.suit]}</span><b>?</b></span></button>`;
     }).join('');
     byId('log').replaceChildren(...game.log.slice(0, 3).map((entry, index) => {
       const item = document.createElement('li');
@@ -170,11 +182,11 @@
     battleFinished = false;
     battle.classList.remove('battle-finished', 'battle-victory', 'battle-defeat', 'battle-draw', 'battle-dissolving', 'battle-weapon-dissolving');
     byId('battle-title').innerHTML = 'The fight<span>.</span>';
-    byId('battle-monster-image').src = cardImage(result.monster);
+    byId('battle-monster-image').src = cardImage(result.monster, options.artSeed);
     byId('battle-monster-name').textContent = options.monsterName || gameRules.label(result.monster);
     byId('battle-weapon-image').hidden = !result.weapon;
     byId('battle-barehanded').hidden = Boolean(result.weapon);
-    if (result.weapon) byId('battle-weapon-image').src = cardImage(result.weapon);
+    if (result.weapon) byId('battle-weapon-image').src = cardImage(result.weapon, options.artSeed);
     byId('battle-weapon-name').textContent = options.weaponName || (result.weapon ? gameRules.label(result.weapon) : 'Barehanded');
     battle.querySelector('.battle-weapon .battle-label').textContent = options.demo ? 'WEAPON' : 'YOUR WEAPON';
     battle.querySelector('.battle-monster .battle-label').textContent = options.demo ? 'MONSTER' : 'YOUR FOE';
@@ -260,5 +272,6 @@
   byId('rules-open').addEventListener('click', () => dialog.showModal());
   byId('rules-close').addEventListener('click', () => dialog.close());
   byId('rules-done').addEventListener('click', () => dialog.close());
+  byId('welcome-dialog').addEventListener('close', animateRoomTitle);
   render();
 })();

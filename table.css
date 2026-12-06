@@ -26,7 +26,7 @@ h1, h2, h3, p { margin: 0; }
 .topbar { min-height: 76px; padding: 14px clamp(20px, 4%, 64px); display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--panel); border-bottom: 1px solid var(--ink); }
 .brand { display: flex; align-items: center; gap: 12px; color: #242925; text-decoration: none; font: 700 22px/1 'Cinzel', Georgia, serif; }
 .brand small { display: block; margin-top: 6px; font: 700 8px/1.2 var(--sans); color: #68726c; }
-.brand-mark { width: 44px; height: 44px; flex: none; display: grid; place-items: center; position: relative; border: 1px solid #9a806a; color: #f0dfc0; background: linear-gradient(rgba(22, 23, 23, .72), rgba(22, 23, 23, .88)), url('assets/deck.jpg') center / 70px auto; box-shadow: inset 0 0 0 3px #1c1c1b, inset 0 0 0 4px #8f775e; font: 700 29px/1 'UnifrakturCook', Georgia, serif; text-shadow: 0 1px 3px #000; }
+.brand-mark { width: 44px; height: 44px; flex: none; display: grid; place-items: center; position: relative; border: 1px solid #9a806a; color: #f0dfc0; background: linear-gradient(rgba(22, 23, 23, .72), rgba(22, 23, 23, .88)), url('assets/05_Goblin.jpg') center / 70px auto; box-shadow: inset 0 0 0 3px #1c1c1b, inset 0 0 0 4px #8f775e; font: 700 29px/1 'UnifrakturCook', Georgia, serif; text-shadow: 0 1px 3px #000; }
 .brand-mark span { position: absolute; right: -4px; bottom: -5px; display: grid; place-items: center; width: 14px; height: 14px; border: 1px solid #9a806a; background: #49282a; color: #f0dfc0; font: 9px/1 var(--sans); }
 .top-actions { display: flex; align-items: center; gap: 20px; }
 .text-button, .new-game { color: var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -75,7 +75,7 @@ h1, h2, h3, p { margin: 0; }
 .live-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--coral); }
 .topline-star { margin-left: 8px; color: var(--coral); }
 .room-section { position: relative; isolation: isolate; overflow: hidden; padding: 38px clamp(20px, 5%, 68px) 28px; color: #f8f2e7; background: #17191a; }
-.room-section::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(18, 19, 20, .95), rgba(31, 24, 27, .88), rgba(18, 19, 20, .94)), url('assets/deck.jpg') center / 650px auto; }
+.room-section::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(18, 19, 20, .95), rgba(31, 24, 27, .88), rgba(18, 19, 20, .94)), url('assets/05_Goblin.jpg') center / cover; }
 .room-section::after { content: ''; position: absolute; z-index: -1; inset: 12px; border: 1px solid rgba(220, 191, 142, .25); pointer-events: none; }
 .ambient-light, .battle-inner > .ambient-light { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
 .ambient-spotlight { position: absolute; top: -50%; left: -20%; width: 100%; height: 190%; opacity: .75; animation: haunted-light 16s ease-in-out infinite alternate; }
@@ -83,7 +83,9 @@ h1, h2, h3, p { margin: 0; }
 .room-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
 .overline { display: flex; align-items: center; gap: 10px; color: var(--lime); }
 .overline i { width: 24px; height: 1px; background: currentColor; }
-.room-heading h1 { margin-top: 11px; font: 48px/1.05 var(--serif); }
+.room-heading h1 { margin-top: 11px; font: 48px/1.1 'MedievalSharp', Georgia, serif; }
+.room-heading h1.room-title-enter, .online-stage h1.room-title-enter { animation: room-title-reveal .9s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes room-title-reveal { from { opacity: 0; transform: translateY(14px) scale(.97); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
 .room-heading h1 span, .action-heading h2 span, .log-heading h2 span, dialog h2 span { color: var(--coral); }
 .room-heading p { margin-top: 10px; color: #ded3c6; font-size: 13px; }
 .room-stamp { width: 70px; height: 70px; flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #9a806a; border-radius: 50%; color: var(--lime); }
@@ -93,7 +95,7 @@ h1, h2, h3, p { margin: 0; }
 .room-meta { margin: 30px 0 12px; padding-top: 14px; border-top: 1px solid #69584e; color: #ede3d4; }
 .meta-diamond { color: var(--lime); margin-right: 5px; }
 .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; min-height: 220px; }
-.playing-card { position: relative; min-width: 0; aspect-ratio: 2 / 3; max-height: 310px; padding: 12px; overflow: hidden; border: 2px solid #9d866d; border-radius: 5px; color: #fff3da; background: #111; box-shadow: 0 8px 18px rgba(0,0,0,.55), inset 0 0 0 1px #211a17; text-align: left; transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease; }
+.playing-card { position: relative; min-width: 0; aspect-ratio: 5 / 7; max-height: 310px; padding: 12px; overflow: hidden; border: 2px solid #9d866d; border-radius: 5px; color: #fff3da; background: #111; box-shadow: 0 8px 18px rgba(0,0,0,.55), inset 0 0 0 1px #211a17; text-align: left; transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease; }
 .playing-card::after { content: ''; position: absolute; inset: 5px; z-index: 1; border: 1px solid rgba(224, 193, 145, .55); pointer-events: none; }
 .playing-card.hearts, .playing-card.diamonds { color: #ffd1bb; }
 .playing-card:not(:disabled):hover { transform: translateY(-6px); border-color: #e0b679; box-shadow: 0 10px 24px rgba(0,0,0,.65), 0 0 16px rgba(167,45,46,.3); }
@@ -152,7 +154,7 @@ dialog::backdrop { background: rgba(15, 30, 25, .75); }
 .rules-grid p { margin-top: 6px; color: #53635a; font-size: 12px; }
 .choice-selected { border-color: #9c4a3e; background: #f0dfd5; }
 .battle-dialog { width: min(660px, calc(100% - 24px)); max-height: calc(100% - 24px); border: 1px solid #aa8b64; background: #17191a; color: #f5ead7; }
-.battle-inner { position: relative; padding: 28px clamp(20px, 5%, 40px); overflow: hidden; background: linear-gradient(rgba(18,19,20,.94), rgba(31,20,22,.92)), url('assets/deck.jpg') center / 600px; text-align: center; }
+.battle-inner { position: relative; padding: 28px clamp(20px, 5%, 40px); overflow: hidden; background: linear-gradient(rgba(18,19,20,.94), rgba(31,20,22,.92)), url('assets/05_Goblin.jpg') center / cover; text-align: center; }
 .battle-inner::before { content: ''; position: absolute; inset: 9px; border: 1px solid rgba(224,193,145,.35); pointer-events: none; }
 .battle-inner::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: repeating-linear-gradient(120deg, transparent 0 42px, rgba(151,47,45,.08) 43px 44px, transparent 45px 90px), linear-gradient(180deg, rgba(60,7,13,.78), rgba(11,10,12,.2) 55%, rgba(52,5,12,.84)); transition: opacity 1s ease; }
 .battle-dissolving .battle-inner::after, .battle-weapon-dissolving .battle-inner::after { opacity: 1; }
@@ -168,7 +170,7 @@ dialog::backdrop { background: rgba(15, 30, 25, .75); }
 .battle-weapon-dissolving .battle-death-mark { left: 0; right: auto; }
 .battle-fighter { min-width: 0; }
 .battle-portrait { height: 190px; overflow: hidden; border: 1px solid #aa8b64; background: #090a0a; }
-.battle-portrait img { width: 100%; height: 100%; object-fit: cover; }
+.battle-portrait img { width: 100%; height: 100%; object-fit: contain; }
 .battle-monster .battle-portrait img { animation: monster-breathe 8s ease-in-out infinite alternate; }
 .battle-weapon .battle-portrait img { animation: weapon-glint 9s ease-in-out infinite alternate; }
 .battle-portrait span { height: 100%; display: grid; place-items: center; color: #d9b78c; font-size: 52px; }
@@ -232,6 +234,7 @@ select:focus-visible { outline: 3px solid #ee9b56; outline-offset: 3px; }
 .colorblind .playing-card.clubs { border-color: #f4f4f4; }
 .colorblind .playing-card.spades { border-color: #c0a3f1; }
 .low-effects .ambient-light, .low-effects .battle-sparks { display: none; }
+.low-effects .room-heading h1.room-title-enter, .low-effects .online-stage h1.room-title-enter, .reduce-motion .room-heading h1.room-title-enter, .reduce-motion .online-stage h1.room-title-enter { animation: none !important; }
 .low-effects .playing-card .card-art img, .low-effects .battle-portrait img { animation: none !important; }
 @keyframes weapon-strike { 0%, 100% { transform: translateX(0) rotate(0); } 35% { transform: translateX(-6px) rotate(-3deg); } 55% { transform: translateX(14px) rotate(4deg); } 70% { transform: translateX(-2px); } }
 @keyframes monster-strike { 0%, 100% { transform: translateX(0) rotate(0); } 35% { transform: translateX(6px) rotate(3deg); } 55% { transform: translateX(-14px) rotate(-4deg); } 70% { transform: translateX(2px); } }
@@ -245,10 +248,10 @@ select:focus-visible { outline: 3px solid #ee9b56; outline-offset: 3px; }
 .online-layout { max-width: 1200px; margin: auto; }
 .online-topline { min-height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 5%, 68px); color: #53635a; font-size: 10px; font-weight: 700; }
 .online-stage { position: relative; isolation: isolate; overflow: hidden; min-height: 290px; padding: 40px clamp(20px, 5%, 68px); color: #f8f2e7; background: #17191a; }
-.online-stage::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(18,19,20,.96), rgba(31,24,27,.88)), url('assets/deck.jpg') center / 650px auto; }
+.online-stage::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(18,19,20,.96), rgba(31,24,27,.88)), url('assets/05_Goblin.jpg') center / cover; }
 .online-stage::after { content: ''; position: absolute; z-index: -1; inset: 12px; border: 1px solid rgba(220,191,142,.25); pointer-events: none; }
 .online-stage-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.online-stage h1 { margin-top: 12px; font: 42px/1.1 var(--serif); }
+.online-stage h1 { margin-top: 12px; font: 48px/1.1 'MedievalSharp', Georgia, serif; }
 .online-stage h1 span { color: #c65751; }
 .online-stage-head p { margin-top: 10px; color: #ded3c6; font-size: 13px; }
 .online-emblem { flex: none; color: #e4c990; font: 28px var(--serif); }
@@ -289,7 +292,7 @@ select:focus-visible { outline: 3px solid #ee9b56; outline-offset: 3px; }
   .mode-switch { padding: 0 8px; }
   .mode-switch button { padding: 0 11px; font-size: 11px; }
   .online-stage { min-height: 250px; padding: 28px 20px; }
-  .online-stage h1 { font-size: 33px; }
+  .online-stage h1 { font-size: 38px; }
   .online-emblem { font-size: 21px; }
   .online-controls { padding: 24px 20px 36px; }
   .online-score { gap: 12px; }
@@ -343,4 +346,5 @@ select:focus-visible { outline: 3px solid #ee9b56; outline-offset: 3px; }
   .battle-dissolving .battle-monster { animation: none !important; visibility: hidden; }
   .battle-weapon-dissolving .battle-weapon { animation: none !important; visibility: hidden; }
   .ambient-spotlight, .playing-card .card-art img, .battle-portrait img { animation: none !important; }
+  .room-heading h1.room-title-enter, .online-stage h1.room-title-enter { animation: none !important; }
 }

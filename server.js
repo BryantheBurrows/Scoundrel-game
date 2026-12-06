@@ -77,7 +77,7 @@ function createServer(options = {}) {
       }
       if (request.method !== 'GET' && request.method !== 'HEAD') return respond(response, 404, { error: 'Not found.' });
       const file = pathname === '/' ? 'index.html' : pathname.slice(1);
-      const allowed = /^(index\.html|table\.css|game\.js|replay\.js|replay-ui\.js|sound\.js|progress\.js|analytics\.js|locale\.js|experience\.js|app\.js|multiplayer\.js|demo-opponent\.js|online\.js|controller\.js|effects\.bundle\.js|pwa\.js|service-worker\.js|manifest\.webmanifest|favicon\.svg|assets\/[a-z0-9-]+\.(jpg|png))$/.test(file);
+      const allowed = /^(index\.html|table\.css|game\.js|replay\.js|replay-ui\.js|sound\.js|progress\.js|analytics\.js|locale\.js|experience\.js|app\.js|multiplayer\.js|demo-opponent\.js|online\.js|controller\.js|effects\.bundle\.js|pwa\.js|service-worker\.js|manifest\.webmanifest|favicon\.svg|assets\/[a-zA-Z0-9_-]+\.(jpg|png))$/.test(file);
       if (!allowed) return respond(response, 404, { error: 'Not found.' });
       const extension = path.extname(file);
       const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json; charset=utf-8' };

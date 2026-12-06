@@ -47,5 +47,8 @@ test('invited players can play and resume a persisted private match', async (con
   const icon = await fetch(base + '/assets/icon-192.png');
   assert.equal(icon.status, 200);
   assert.equal(icon.headers.get('content-type'), 'image/png');
+  for (const image of ['01_Crossbow.jpg', '02_Sword.jpg', '03_Axe.jpg', '04_Mace.jpg', '05_Goblin.jpg', '06_Skeleton.jpg', '07_Orc.jpg', '08_Demon.jpg', '09_Poison_Potion.jpg']) {
+    assert.equal((await fetch(`${base}/assets/${image}`)).status, 200);
+  }
   assert.equal((await fetch(base + '/server.js')).status, 404);
 });
