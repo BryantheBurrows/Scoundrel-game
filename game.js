@@ -22,11 +22,13 @@
     return shuffled;
   }
 
-  function newGame(random = Math.random) {
+  function newGame(random = Math.random, difficulty = 'normal') {
+    difficulty = difficulty === 'challenging' ? 'challenging' : 'normal';
     const game = {
       deck: shuffle(createDeck(), random),
       room: [],
-      health: 20,
+      health: difficulty === 'challenging' ? 15 : 20,
+      difficulty,
       weapon: null,
       weaponKills: [],
       weaponHistory: [],
@@ -42,6 +44,29 @@
     };
     fillRoom(game);
     return game;
+  }
+
+  function isValidGame(game) {
+    const validCard = (card) => {
+      if (!card || typeof card.id !== 'string' || !SUITS.includes(card.suit) ||
+          !Number.isInteger(card.value) || card.value < 2 || card.value > (isMonster(card) ? 14 : 10)) return false;
+      const category = isMonster(card) ? 'monster' : card.suit === 'diamonds' ? 'weapon' : 'potion';
+      return card.id === `${card.suit}-${card.value}` || new RegExp(`^recycled-${category}-[1-9][0-9]*$`).test(card.id);
+    };
+    return Boolean(game && Array.isArray(game.deck) && game.deck.every(validCard) &&
+      Array.isArray(game.room) && game.room.every(validCard) &&
+      (game.weapon === null || (validCard(game.weapon) && game.weapon.suit === 'diamonds')) &&
+      Array.isArray(game.weaponKills) && game.weaponKills.every(validCard) &&
+      Array.isArray(game.weaponHistory) && game.weaponHistory.every(Number.isInteger) &&
+      Array.isArray(game.seenCards) && game.seenCards.every(validCard) &&
+      Number.isInteger(game.recycledCards) && game.recycledCards >= 0 &&
+      Number.isInteger(game.health) && game.health >= 0 && game.health <= 20 &&
+      (game.difficulty === undefined || ['normal', 'challenging'].includes(game.difficulty)) &&
+      Number.isInteger(game.actions) && game.actions >= 0 && Number.isInteger(game.turn) && game.turn > 0 &&
+      typeof game.potionUsed === 'boolean' && typeof game.escapedLastRoom === 'boolean' &&
+      ['playing', 'won', 'lost'].includes(game.status) &&
+      (game.score === null || Number.isFinite(game.score)) &&
+      Array.isArray(game.log) && game.log.every((entry) => typeof entry === 'string'));
   }
 
   function fillRoom(game, eligibleCards = game.deck.length, avoidedCards = []) {
@@ -193,7 +218,7 @@
     return true;
   }
 
-  const api = { createDeck, shuffle, newGame, isMonster, canUseWeapon, playCard, fight, canAdvance, advance, nextAdventure, canEscape, escape, label };
+  const api = { createDeck, shuffle, newGame, isValidGame, isMonster, canUseWeapon, playCard, fight, canAdvance, advance, nextAdventure, canEscape, escape, label };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Scoundrel = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

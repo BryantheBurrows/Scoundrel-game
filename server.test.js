@@ -36,5 +36,16 @@ test('invited players can play and resume a persisted private match', async (con
   assert.equal((await fetch(base + '/effects.bundle.js')).status, 200);
   assert.equal((await fetch(base + '/multiplayer.js')).status, 200);
   assert.equal((await fetch(base + '/demo-opponent.js')).status, 200);
+  assert.equal((await fetch(base + '/locale.js')).status, 200);
+  for (const script of ['analytics.js', 'controller.js', 'replay.js', 'replay-ui.js']) {
+    assert.equal((await fetch(`${base}/${script}`)).status, 200);
+  }
+  assert.equal((await fetch(base + '/service-worker.js')).status, 200);
+  const manifest = await fetch(base + '/manifest.webmanifest');
+  assert.match(manifest.headers.get('content-type'), /application\/manifest\+json/);
+  assert.equal((await manifest.json()).display, 'standalone');
+  const icon = await fetch(base + '/assets/icon-192.png');
+  assert.equal(icon.status, 200);
+  assert.equal(icon.headers.get('content-type'), 'image/png');
   assert.equal((await fetch(base + '/server.js')).status, 404);
 });

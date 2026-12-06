@@ -19,7 +19,10 @@
   let boost = false;
   let chosenSide = 'weapon';
   let matches = {};
-  try { matches = JSON.parse(localStorage.getItem('scoundrel-demo-matches') || '{}'); } catch { matches = {}; }
+  try {
+    const saved = JSON.parse(localStorage.getItem('scoundrel-demo-matches') || '{}');
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) matches = saved;
+  } catch { matches = {}; }
 
   function saveMatches() {
     try { localStorage.setItem('scoundrel-demo-matches', JSON.stringify(matches)); } catch {}
@@ -30,13 +33,16 @@
 
   function setMode(next) {
     mode = next;
+    const invalidMatch = matches[mode] && !demo.valid(matches[mode], mode);
+    if (invalidMatch) { delete matches[mode]; saveMatches(); }
     state = matches[mode] ? demo.view(matches[mode]) : null;
     resetChoice();
-    showMessage('');
+    showMessage(invalidMatch ? 'The saved match could not be restored. Start a new match.' : '');
     byId('solo-view').hidden = mode !== 'solo';
     byId('online-view').hidden = mode === 'solo';
     byId('rules-open').hidden = mode !== 'solo';
     byId('new-game').hidden = mode !== 'solo';
+    document.querySelector('.skip-link').href = mode === 'solo' ? '#solo-view' : '#online-view';
     document.querySelectorAll('[data-mode]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
     if (mode !== 'solo') render();
   }
@@ -44,7 +50,7 @@
   function cardMarkup(side) {
     const image = side === 'monster' ? 'assets/spade-2.jpg' : 'assets/diamond-2.jpg';
     const symbol = side === 'monster' ? '♠' : '♦';
-    return `<p class="online-card-caption">CHOOSE A HIDDEN ${side.toUpperCase()}</p><div class="online-cards">${[0, 1, 2].map((index) => `<button type="button" class="playing-card ${side === 'monster' ? 'spades' : 'diamonds'} ${selectedCard === index ? 'selected' : ''}" data-online-card="${index}" aria-pressed="${selectedCard === index}" aria-label="${side} card ${index + 1}"><span class="card-art"><img src="${image}" alt=""></span><span class="card-corner"><b>?</b><span>${symbol}</span></span><span class="card-type">${side}</span></button>`).join('')}</div>`;
+    return `<p class="online-card-caption">CHOOSE A HIDDEN ${side.toUpperCase()}</p><div class="online-cards">${[0, 1, 2].map((index) => `<button type="button" class="playing-card ${side === 'monster' ? 'spades' : 'diamonds'} ${selectedCard === index ? 'selected' : ''}" data-online-card="${index}" aria-pressed="${selectedCard === index}" aria-label="${side} card ${index + 1}"><span class="card-art"><img src="${image}" alt="" loading="lazy" decoding="async"></span><span class="card-corner"><b>?</b><span>${symbol}</span></span><span class="card-type">${side}</span></button>`).join('')}</div>`;
   }
 
   function revealMarkup(result) {
@@ -103,6 +109,8 @@
       const result = state.result;
       if (result && !result.retreat && ['choose', 'build', 'explore'].includes(action.type)) {
         const outcome = result.weaponTotal > result.monsterTotal ? 'victory' : result.weaponTotal < result.monsterTotal ? 'defeat' : 'draw';
+        const playerOutcome = outcome === 'draw' ? 'draw' : (outcome === 'victory') === (state.side === 'weapon') ? 'victory' : 'defeat';
+        window.ScoundrelExperience.recordFight(playerOutcome);
         const boast = { victory: '“My blade claims another soul.”', defeat: '“Your strength belongs to me.”', draw: 'Neither side yields.' }[outcome];
         const curse = result.curse ? ` Curse: ${curseNames[result.curse]}.` : '';
         window.ScoundrelBattle.show({ weapon: { suit: 'diamonds', value: result.weapon }, monster: { suit: 'spades', value: result.monster }, outcome }, {

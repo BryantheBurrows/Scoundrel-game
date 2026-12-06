@@ -8,13 +8,23 @@ Explore a dungeon on your own, or challenge the Warden in two local demo modes. 
 
 Open [index.html](index.html) in a modern browser with JavaScript enabled. No installation, account, server, or build step is required. All three modes run locally; Dungeon Duel and Cursed Rooms are demos against a fictional opponent, not online multiplayer.
 
-Use the mode selector to switch between games. Demo match progress is saved in the current browser when local storage is available; solo adventures start fresh on reload. Battle audio can be muted in the game. Spoken boasts depend on browser speech support, and the game remains playable without sound. Google Fonts requires an internet connection; fallback fonts are provided.
+Use the mode selector to switch between games. Solo adventures and demo matches automatically resume in the current browser when local storage is available. New players can choose a guided first fight, which can also be started from **Settings** when a monster is available.
+
+In **Settings**, save or restore a separate solo checkpoint; adjust volume, sound effects, optional ambient music, and spoken boasts; reduce motion or graphics effects; and enable larger text, higher contrast, and colorblind-friendly suit borders. Challenging difficulty starts new solo adventures with 15 health instead of 20. Spanish navigation and core guidance are available as a partial translation; detailed game text remains in English.
+
+Gamepad controls can be enabled in Settings. On a standard controller, use the D-pad or left stick to move focus, A to activate, and B to close a dialog. Left and right adjust focused sliders and menus. Gamepad support depends on browser and controller compatibility.
+
+**Progress** shows achievements, earned titles, and the ten best completed solo scores on this device. These are local records, not an online leaderboard. Optional usage counts are disabled by default, stored only on this device, never sent, and can be cleared in Progress. Clearing browser storage removes saves, settings, and progress. Spoken boasts depend on browser speech support. Google Fonts requires an internet connection; fallback fonts are provided.
+
+**Replay** lets you step through recorded solo game actions without changing the current adventure. You can export replay data, import it on another device, or share a text highlight. Recordings begin when the feature first sees an adventure, store up to 500 actions, and include the shuffled deck, so exported data reveals hidden cards. The most recent completed replay is retained locally. Demo matches are not recorded.
+
+When served over HTTPS or localhost, Scoundrel can be installed from a compatible browser's install menu. Visit once online to cache the game for offline use. Opening the HTML file directly still works, but installation and service-worker caching are unavailable on `file:` URLs.
 
 ## Game Modes
 
 ### Solo Adventure
 
-Start with 20 health and clear the dungeon. Each room includes a weapon, a monster, and a potion; when a category runs out, previously seen cards can be copied into new rooms.
+Start with 20 health (15 on challenging difficulty) and clear the dungeon. Each room includes a weapon, a monster, and a potion; when a category runs out, previously seen cards can be copied into new rooms.
 
 - Select a monster and a weapon to reveal their values in battle. The higher value wins; a draw causes no damage. A stronger monster deals the difference in damage.
 - Use one potion per room to restore health, up to 20. Choose an equipped weapon or a weapon in the room; fight barehanded when none is available.
@@ -48,20 +58,22 @@ If uploading files manually, exclude `node_modules`, `.DS_Store`, and `.scoundre
 
 ## Development
 
-Node.js is only needed to run tests or rebuild the optional lighting effect. Use a current Node.js release (Node 18 or newer).
+Node.js is only needed to run the local server, tests, or rebuild the optional lighting effect. Use Node 20 or newer.
 
 ```sh
 npm install
 npm test
+npm run build
+npm start
 ```
 
-After changing `effects.jsx`, rebuild its committed browser bundle:
+The local server defaults to `http://localhost:3000`; set `PORT` to use another port. After changing `effects.jsx`, rebuild its committed browser bundle:
 
 ```sh
 npm run build:effects
 ```
 
-The game logic is in `game.js`, the demo match rules are in `multiplayer.js` and `demo-opponent.js`, and the browser interface is in `app.js` and `online.js`. `server.js` retains a separate match API for development; the current interface does not use it for multiplayer.
+The game logic is in `game.js`, the demo match rules are in `multiplayer.js` and `demo-opponent.js`, and the browser interface is in `app.js` and `online.js`. Settings and local progress live in `experience.js` and `progress.js`; `replay.js` validates and replays inputs, `controller.js` handles gamepads, and `locale.js` contains the partial Spanish translations. `server.js` retains a separate match API for development; the current interface does not use it for multiplayer. GitHub Actions runs tests and checks the effects build on Node 20 and 22.
 
 ## Credits
 

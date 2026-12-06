@@ -4,8 +4,12 @@
   let context = null;
   let output = null;
   let enabled = true;
+  let volume = 0.65;
+  let musicEnabled = false;
+  let musicOutput = null;
+  let musicTimer = null;
 
-  function tone(frequency, start, duration, volume, type = 'sine', endFrequency = frequency) {
+  function tone(frequency, start, duration, volume, type = 'sine', endFrequency = frequency, destination = output) {
     const oscillator = context.createOscillator();
     const envelope = context.createGain();
     oscillator.type = type;
@@ -15,7 +19,7 @@
     envelope.gain.exponentialRampToValueAtTime(volume, start + Math.min(0.06, duration / 4));
     envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     oscillator.connect(envelope);
-    envelope.connect(output);
+    envelope.connect(destination);
     oscillator.start(start);
     oscillator.stop(start + duration + 0.02);
   }
@@ -42,18 +46,23 @@
     source.stop(start + duration + 0.02);
   }
 
+  function prepareAudio() {
+    const AudioContext = root.AudioContext || root.webkitAudioContext;
+    if (!AudioContext) return false;
+    if (!context) {
+      context = new AudioContext();
+      output = context.createGain();
+      output.gain.value = volume;
+      output.connect(context.destination);
+    }
+    if (context.state === 'suspended') context.resume().catch(() => {});
+    return true;
+  }
+
   function play(outcome) {
     if (!enabled) return false;
     try {
-      const AudioContext = root.AudioContext || root.webkitAudioContext;
-      if (!AudioContext) return false;
-      if (!context) {
-        context = new AudioContext();
-        output = context.createGain();
-        output.gain.value = 0.65;
-        output.connect(context.destination);
-      }
-      if (context.state === 'suspended') context.resume().catch(() => {});
+      if (!prepareAudio()) return false;
       const start = context.currentTime + 0.03;
       [55, 58.27, 77.78].forEach((frequency) => tone(frequency, start, 1.7, 0.09, 'sawtooth'));
       [110, 116.54, 155.56].forEach((frequency, index) => tone(frequency, start + 0.25 + index * 0.28, 1.05, 0.035, 'triangle'));
@@ -79,8 +88,43 @@
 
   function setEnabled(value) {
     enabled = Boolean(value);
-    if (context && output) output.gain.setTargetAtTime(enabled ? 0.65 : 0, context.currentTime, 0.02);
-    if (!enabled) stopBoast();
+    if (context && output) output.gain.setTargetAtTime(enabled ? volume : 0, context.currentTime, 0.02);
+    if (!enabled) { stopBoast(); stopMusic(); }
+  }
+
+  function setVolume(value) {
+    if (!Number.isFinite(value)) return;
+    volume = Math.max(0, Math.min(1, value));
+    if (context && output) output.gain.setTargetAtTime(enabled ? volume : 0, context.currentTime, 0.02);
+  }
+
+  function stopMusic() {
+    if (musicTimer !== null) root.clearTimeout(musicTimer);
+    musicTimer = null;
+    if (musicOutput && context) musicOutput.gain.setTargetAtTime(0, context.currentTime, 0.08);
+    musicOutput = null;
+  }
+
+  function setMusicEnabled(value) {
+    musicEnabled = Boolean(value);
+    if (!musicEnabled) stopMusic();
+  }
+
+  function startMusic() {
+    if (!enabled || !musicEnabled || musicTimer !== null) return false;
+    try {
+      if (!prepareAudio()) return false;
+      musicOutput = context.createGain();
+      musicOutput.gain.value = 0.18;
+      musicOutput.connect(output);
+      const schedule = () => {
+        const start = context.currentTime + 0.03;
+        [65.41, 77.78, 98].forEach((frequency, index) => tone(frequency, start + index * 0.32, 4.5, 0.08, 'sine', frequency, musicOutput));
+        musicTimer = root.setTimeout(schedule, 4000);
+      };
+      schedule();
+      return true;
+    } catch (error) { stopMusic(); return false; }
   }
 
   function boast(outcome) {
@@ -90,7 +134,7 @@
       const utterance = new root.SpeechSynthesisUtterance(line);
       utterance.pitch = 0.5;
       utterance.rate = 0.8;
-      utterance.volume = 0.85;
+      utterance.volume = volume;
       root.speechSynthesis.speak(utterance);
       return true;
     } catch (error) {
@@ -104,7 +148,7 @@
     } catch (error) {}
   }
 
-  const api = { play, boast, stopBoast, setEnabled, isEnabled: () => enabled };
+  const api = { play, boast, stopBoast, setEnabled, setVolume, setMusicEnabled, startMusic, isEnabled: () => enabled };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.BattleSound = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

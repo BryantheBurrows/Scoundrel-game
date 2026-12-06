@@ -6,7 +6,12 @@
   const symbols = { clubs: '♣', spades: '♠', diamonds: '♦', hearts: '♥' };
   const names = { clubs: 'Monster', spades: 'Monster', diamonds: 'Weapon', hearts: 'Potion' };
   const ranks = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
-  let game = gameRules.newGame();
+  const newSoloGame = () => { window.ScoundrelExperience.recordStart(); return gameRules.newGame(Math.random, window.ScoundrelExperience.difficulty()); };
+  let game;
+  try {
+    const saved = JSON.parse(localStorage.getItem('scoundrel-solo-game'));
+    game = gameRules.isValidGame(saved) ? saved : newSoloGame();
+  } catch { game = newSoloGame(); }
   let selected = null;
   let selectedWeapon = null;
 
@@ -24,6 +29,13 @@
   function padded(number) { return String(number).padStart(2, '0'); }
 
   function render({ deal = false } = {}) {
+    if (!game.runId) game.runId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    if (!window.ScoundrelReplay.valid(game.recording)) game.recording = window.ScoundrelReplay.create(game);
+    if (game.status !== 'playing') {
+      try { localStorage.setItem('scoundrel-last-replay', JSON.stringify(game.recording)); } catch {}
+    }
+    window.ScoundrelExperience.recordGame(game);
+    try { localStorage.setItem('scoundrel-solo-game', JSON.stringify(game)); } catch {}
     byId('health').textContent = game.health;
     byId('health-fill').style.width = `${game.health * 5}%`;
     document.querySelector('.health-meter').setAttribute('aria-valuenow', game.health);
@@ -47,9 +59,15 @@
       const type = names[card.suit];
       const disabled = game.status !== 'playing' || gameRules.canAdvance(game);
       const active = selected === card.id || selectedWeapon === card.id;
-      return `<button class="playing-card ${card.suit} ${active ? 'selected' : ''}" data-card="${card.id}" ${disabled ? 'disabled' : ''} aria-pressed="${active}" aria-label="${type}, card ${index + 1}${active ? ', selected' : ''}" style="--card-index:${index}"><span class="card-art"><img src="${cardImage({ ...card, value: 6 })}" alt=""></span><span class="card-corner"><b>?</b><span>${symbols[card.suit]}</span></span><span class="card-type">${type}</span><span class="card-bottom"><span>${symbols[card.suit]}</span><b>?</b></span></button>`;
+      return `<button class="playing-card ${card.suit} ${active ? 'selected' : ''}" data-card="${card.id}" ${disabled ? 'disabled' : ''} aria-pressed="${active}" aria-label="${type}, card ${index + 1}${active ? ', selected' : ''}" style="--card-index:${index}"><span class="card-art"><img src="${cardImage({ ...card, value: 6 })}" alt="" loading="lazy" decoding="async"></span><span class="card-corner"><b>?</b><span>${symbols[card.suit]}</span></span><span class="card-type">${type}</span><span class="card-bottom"><span>${symbols[card.suit]}</span><b>?</b></span></button>`;
     }).join('');
-    byId('log').innerHTML = game.log.slice(0, 3).map((entry, index) => `<li><span>${index === 0 ? '✦' : '·'}</span>${entry}</li>`).join('');
+    byId('log').replaceChildren(...game.log.slice(0, 3).map((entry, index) => {
+      const item = document.createElement('li');
+      const marker = document.createElement('span');
+      marker.textContent = index === 0 ? '✦' : '·';
+      item.append(marker, document.createTextNode(entry));
+      return item;
+    }));
     renderAction();
   }
 
@@ -94,29 +112,36 @@
       selectedWeapon = null;
     }
     render();
+    window.ScoundrelExperience.guideSelection(Boolean(game.room.find((item) => item.id === selected && gameRules.isMonster(item))), Boolean(selectedWeapon));
     byId('cards').querySelector(`[data-card="${button.dataset.card}"]`).focus();
   });
   function handleAction(action) {
     if (action === 'equipped' || action === 'barehanded') {
       selectedWeapon = action === 'equipped' ? game.weapon.id : 'barehanded';
       render();
+      window.ScoundrelExperience.guideSelection(true, true);
       byId('action-content').querySelector('[data-action="fight"]').focus({ preventScroll: true });
       return;
     }
     if (action === 'fight' && selected && selectedWeapon) {
       const result = gameRules.fight(game, selected, selectedWeapon === 'barehanded' ? null : selectedWeapon);
       if (result) {
+        window.ScoundrelReplay.append(game.recording, { type: 'fight', monster: selected, weapon: selectedWeapon === 'barehanded' ? null : selectedWeapon });
         selected = null;
         selectedWeapon = null;
+        window.ScoundrelExperience.recordFight(result.outcome);
+        window.ScoundrelExperience.recordGame(game);
+        window.ScoundrelExperience.guideFight();
+        try { localStorage.setItem('scoundrel-solo-game', JSON.stringify(game)); } catch {}
         showBattle(result);
       }
       return;
     }
-    if (action === 'restart') { game = gameRules.newGame(); selected = null; selectedWeapon = null; }
-    else if (action === 'advance') { gameRules.advance(game); selected = null; selectedWeapon = null; }
-    else if (action === 'escape') { gameRules.escape(game); selected = null; selectedWeapon = null; }
+    if (action === 'restart') { game = newSoloGame(); selected = null; selectedWeapon = null; }
+    else if (action === 'advance') { if (gameRules.advance(game)) window.ScoundrelReplay.append(game.recording, { type: 'advance' }); selected = null; selectedWeapon = null; }
+    else if (action === 'escape') { if (gameRules.escape(game)) window.ScoundrelReplay.append(game.recording, { type: 'escape' }); selected = null; selectedWeapon = null; }
     else if (selected && action === 'take') {
-      gameRules.playCard(game, selected);
+      if (gameRules.playCard(game, selected)) window.ScoundrelReplay.append(game.recording, { type: 'take', card: selected });
       selected = null;
       selectedWeapon = null;
     }
@@ -136,11 +161,7 @@
   const soundToggles = [byId('sound-toggle'), byId('battle-sound-toggle')];
   soundToggles.forEach((toggle) => toggle.addEventListener('click', () => {
     const enabled = !window.BattleSound.isEnabled();
-    window.BattleSound.setEnabled(enabled);
-    soundToggles.forEach((button) => {
-      button.setAttribute('aria-pressed', String(enabled));
-      button.querySelector('span').textContent = enabled ? 'On' : 'Off';
-    });
+    window.ScoundrelExperience.setSound(enabled);
   }));
   let battleFinished = false;
   let battleOptions = {};
@@ -170,13 +191,13 @@
       window.setTimeout(() => {
         battle.classList.add('battle-dissolving');
         byId('battle-status').textContent = 'The monster fades into shadow...';
-        window.BattleSound.boast('victory');
+        if (window.ScoundrelExperience.speechEnabled()) window.BattleSound.boast('victory');
       }, 3300);
     } else if (result.outcome === 'defeat') {
       window.setTimeout(() => {
         battle.classList.add('battle-weapon-dissolving');
         byId('battle-status').textContent = options.demo ? 'The monster cackles as the weapon crumbles...' : 'The monster cackles as your defenses crumble...';
-        window.BattleSound.boast('defeat');
+        if (window.ScoundrelExperience.speechEnabled()) window.BattleSound.boast('defeat');
       }, 3300);
     }
     window.setTimeout(() => {
@@ -204,15 +225,36 @@
   });
   battleContinue.addEventListener('click', () => {
     if (battleOptions.demo) { battle.close(); return; }
-    if (game.status === 'playing') gameRules.nextAdventure(game);
-    else game = gameRules.newGame();
+    if (game.status === 'playing') { if (gameRules.nextAdventure(game)) window.ScoundrelReplay.append(game.recording, { type: 'next' }); }
+    else game = newSoloGame();
     selected = null;
     selectedWeapon = null;
     battle.close();
     render({ deal: true });
+    window.ScoundrelExperience.guideContinue();
   });
+  window.ScoundrelTutorialAvailable = () => game.status === 'playing' && !gameRules.canAdvance(game) && game.room.some(gameRules.isMonster);
+  window.ScoundrelReplaySource = () => game.recording;
   byId('new-game').addEventListener('click', () => {
     if (game.status !== 'playing' || window.confirm('Start a new game? Your current adventure will be lost.')) handleAction('restart');
+  });
+  byId('save-checkpoint').addEventListener('click', () => {
+    try {
+      localStorage.setItem('scoundrel-solo-checkpoint', JSON.stringify(game));
+      byId('checkpoint-message').textContent = 'Checkpoint saved on this device.';
+    } catch { byId('checkpoint-message').textContent = 'Unable to save on this device.'; }
+  });
+  byId('load-checkpoint').addEventListener('click', () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('scoundrel-solo-checkpoint'));
+      if (!gameRules.isValidGame(saved)) { byId('checkpoint-message').textContent = 'No valid checkpoint found.'; return; }
+      if (!window.confirm('Replace your current solo adventure with the saved checkpoint?')) return;
+      game = saved;
+      selected = null;
+      selectedWeapon = null;
+      render();
+      byId('checkpoint-message').textContent = 'Checkpoint loaded.';
+    } catch { byId('checkpoint-message').textContent = 'Unable to load the checkpoint.'; }
   });
   const dialog = byId('rules-dialog');
   byId('rules-open').addEventListener('click', () => dialog.showModal());

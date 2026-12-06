@@ -8,6 +8,7 @@ const vm = require('node:vm');
 function createSound(withAudio = true) {
   const starts = [];
   const targets = [];
+  const timers = new Map();
   class Parameter {
     setValueAtTime() {}
     exponentialRampToValueAtTime() {}
@@ -27,9 +28,9 @@ function createSound(withAudio = true) {
     createBufferSource() { return new AudioNode(); }
     createBuffer(channels, length) { return { getChannelData: () => new Float32Array(length) }; }
   }
-  const environment = withAudio ? { AudioContext } : {};
+  const environment = withAudio ? { AudioContext, setTimeout: (callback) => { timers.set(1, callback); return 1; }, clearTimeout: (id) => timers.delete(id) } : {};
   vm.runInNewContext(fs.readFileSync(require.resolve('./sound.js'), 'utf8'), environment);
-  return { sound: environment.BattleSound, starts, targets };
+  return { sound: environment.BattleSound, starts, targets, timers };
 }
 
 test('battle audio schedules a buildup before the effects', () => {
@@ -64,6 +65,39 @@ test('muting silences current audio and prevents future playback', () => {
   sound.setEnabled(true);
   assert.equal(targets.at(-1), 0.65);
   assert.equal(sound.play(), true);
+});
+
+test('volume is clamped and preserved when sound is muted', () => {
+  const { sound, targets } = createSound();
+  sound.play();
+  sound.setVolume(0.3);
+  assert.equal(targets.at(-1), 0.3);
+  sound.setEnabled(false);
+  sound.setVolume(2);
+  assert.equal(targets.at(-1), 0);
+  sound.setEnabled(true);
+  assert.equal(targets.at(-1), 1);
+  sound.setVolume(-1);
+  assert.equal(targets.at(-1), 0);
+  sound.setVolume(NaN);
+  assert.equal(targets.at(-1), 0);
+});
+
+test('ambient music starts after interaction and stops when disabled or muted', () => {
+  const { sound, starts, timers } = createSound();
+  assert.equal(sound.startMusic(), false);
+  sound.setMusicEnabled(true);
+  assert.equal(starts.length, 0);
+  assert.equal(sound.startMusic(), true);
+  assert.equal(timers.size, 1);
+  assert.equal(sound.startMusic(), false);
+  sound.setMusicEnabled(false);
+  assert.equal(timers.size, 0);
+  sound.setMusicEnabled(true);
+  assert.equal(sound.startMusic(), true);
+  sound.setEnabled(false);
+  assert.equal(timers.size, 0);
+  assert.equal(sound.startMusic(), false);
 });
 
 test('missing browser audio support does not interrupt the game', () => {

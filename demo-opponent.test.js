@@ -46,3 +46,23 @@ test('cursed room works when the player starts on the monster side', () => {
   assert.equal(final.phase, 'finished');
   assert.equal(final.result.points, 1);
 });
+
+test('saved demo matches validate across phases and reject damaged data', () => {
+  for (const mode of ['duel', 'cursed']) {
+    for (const side of ['weapon', 'monster']) {
+      const match = demo.create(mode, side, () => 0.5);
+      assert.equal(demo.valid(match, mode), true);
+      const action = mode === 'duel' ? { type: 'choose', card: 0, boost: false } : side === 'monster' ? { type: 'build', card: 0, curse: 'dread' } : { type: 'explore', retreat: true };
+      demo.act(match, action, () => 0.5);
+      assert.equal(demo.valid(match, mode), true);
+      demo.act(match, { type: 'ready' }, () => 0.5);
+      assert.equal(demo.valid(match, mode), true);
+      const damaged = JSON.parse(JSON.stringify(match));
+      damaged.cards.weapon = null;
+      assert.equal(demo.valid(damaged, mode), false);
+      assert.equal(demo.valid(match, mode === 'duel' ? 'cursed' : 'duel'), false);
+    }
+  }
+  assert.equal(demo.valid(null, 'duel'), false);
+  assert.equal(demo.valid({}, 'duel'), false);
+});

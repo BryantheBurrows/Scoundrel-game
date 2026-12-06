@@ -20,6 +20,26 @@ test('the dungeon contains exactly the 44 permitted cards', () => {
   }
 });
 
+test('saved games can be validated before resuming', () => {
+  const game = rules.newGame(() => 0.5);
+  assert.equal(rules.isValidGame(JSON.parse(JSON.stringify(game))), true);
+  assert.equal(rules.isValidGame(null), false);
+  assert.equal(rules.isValidGame({ ...game, deck: 'invalid' }), false);
+  assert.equal(rules.isValidGame({ ...game, health: -1 }), false);
+  assert.equal(rules.isValidGame({ ...game, room: [{ id: 'bad', suit: 'hearts', value: 99 }] }), false);
+  assert.equal(rules.isValidGame({ ...game, room: [{ id: 'bad" autofocus', suit: 'hearts', value: 2 }] }), false);
+  assert.equal(rules.isValidGame({ ...game, room: [{ id: 'recycled-weapon-1', suit: 'hearts', value: 2 }] }), false);
+  assert.equal(rules.isValidGame({ ...game, room: [{ id: 'recycled-potion-1', suit: 'hearts', value: 2 }] }), true);
+});
+
+test('challenging adventures start with less health without changing the default', () => {
+  assert.equal(rules.newGame(() => 0.5).health, 20);
+  const game = rules.newGame(() => 0.5, 'challenging');
+  assert.equal(game.health, 15);
+  assert.equal(game.difficulty, 'challenging');
+  assert.equal(rules.isValidGame(game), true);
+});
+
 test('weapons reduce damage against any monster', () => {
   const game = state([card('diamonds', 8), card('clubs', 10), card('spades', 10), card('clubs', 9)], [card('hearts', 2)]);
   rules.playCard(game, 'diamonds-8');
