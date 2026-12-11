@@ -1,4 +1,4 @@
 .scoundrel-matches.json
 .scoundrel-matches.json.tmp
 node_modules/
-.DS_Store
+.DS_Storedist/

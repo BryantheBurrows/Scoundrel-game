@@ -1,7 +1,8 @@
-const CACHE = 'scoundrel-v15';
+const CACHE = 'scoundrel-v16';
+// Vite gives scripts and styles hashed names, so precache the page and art;
+// the fetch handler below caches the built bundles on first load.
 const FILES = [
-  './', './index.html', './table.css', './game.js', './replay.js', './replay-ui.js', './sound.js', './progress.js', './analytics.js', './locale.js', './experience.js', './app.js',
-  './multiplayer.js', './demo-opponent.js', './online.js', './controller.js', './effects.bundle.js', './pwa.js', './manifest.webmanifest', './favicon.svg',
+  './', './index.html', './manifest.webmanifest', './favicon.svg',
   './assets/01_Crossbow.jpg', './assets/02_Sword.jpg', './assets/03_Axe.jpg', './assets/04_Mace.jpg',
   './assets/05_Goblin.jpg', './assets/06_Skeleton.jpg', './assets/07_Orc.jpg', './assets/08_Demon.jpg',
   './assets/09_Poison_Potion.jpg', './assets/icon-192.png', './assets/icon-512.png'

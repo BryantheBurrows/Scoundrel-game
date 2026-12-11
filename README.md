@@ -8,7 +8,7 @@ Explore a dungeon on your own, or challenge the Warden in two local demo modes. 
 
 Play online at [Scoundrel on GitHub Pages](https://bryantheburrows.github.io/Scoundrel-game/).
 
-Open [index.html](index.html) in a modern browser with JavaScript enabled. No installation, account, server, or build step is required. All three modes run locally; Dungeon Duel and Cursed Rooms are demos against a fictional opponent, not online multiplayer.
+Run `npm install` and `npm run dev`, then open the address Vite prints. The game is built with Vite; `npm run build` writes a static site to `dist/` that any static host can serve. All three modes run locally; Dungeon Duel and Cursed Rooms are demos against a fictional opponent, not online multiplayer.
 
 Use the mode selector to switch between games. Illustrated cards show their suit and category while keeping their values hidden until the encounter. Solo adventures and demo matches automatically resume in the current browser when local storage is available. New players can choose a guided first fight, which can also be started from **Settings** when a monster is available.
 
@@ -50,36 +50,29 @@ The monster sets a hidden card and curse. The explorer can fight, earning 3 poin
 
 ## Publish On GitHub Pages
 
-1. Push the project files to a GitHub repository.
-2. In the repository's **Settings > Pages**, choose **Deploy from a branch**.
-3. Select the branch to publish and the `/ (root)` folder, then save. GitHub will provide the site URL once deployment completes.
+The repository root is no longer the site: publish the `dist/` folder that `npm run build` creates, for example with a GitHub Actions Pages workflow. The build uses root-relative paths, so serve it from a domain root or set Vite's `base` to the repository path.
 
-The included effects bundle and card artwork are static files and must remain alongside the HTML, styles, and scripts.
-
-If uploading files manually, exclude `node_modules`, `.DS_Store`, and `.scoundrel-matches.json` (which can contain private match credentials). These are excluded by `.gitignore` when using Git.
+Exclude `node_modules`, `dist`, `.DS_Store`, and `.scoundrel-matches.json` (which can contain private match credentials) from anything you upload manually. These are excluded by `.gitignore` when using Git.
 
 ## Publish On Vercel
 
-Import the repository in Vercel and keep the defaults: `vercel.json` rebuilds `effects.bundle.js` and serves the game from the repository root, with the service worker and manifest uncached so updates reach players. `.vercelignore` leaves out the tests and the unused development server.
+Import the repository in Vercel and keep the defaults: `vercel.json` selects the Vite preset, runs `npm run build` and serves `dist/`, with the service worker and manifest uncached so updates reach players.
 
 ## Development
 
-Node.js is only needed to run the local server, tests, or rebuild the optional lighting effect. Use Node 20 or newer.
+Use Node 22 or newer.
 
 ```sh
 npm install
-npm test
-npm run build
-npm start
+npm run dev      # Vite dev server with hot reload
+npm test         # builds, then runs the tests
+npm run build    # static site in dist/
+npm start        # serves dist/ plus the development match API
 ```
 
-The local server defaults to `http://localhost:3000`; set `PORT` to use another port. After changing `effects.jsx`, rebuild its committed browser bundle:
+`index.html` loads `src/main.js`, which imports the game scripts in order; static files (card art, icons, manifest, service worker) live in `public/`. The local server defaults to `http://localhost:3000`; set `PORT` to use another port.
 
-```sh
-npm run build:effects
-```
-
-The game logic is in `game.js`, the demo match rules are in `multiplayer.js` and `demo-opponent.js`, and the browser interface is in `app.js` and `online.js`. Settings and local progress live in `experience.js` and `progress.js`; `replay.js` validates and replays inputs, `controller.js` handles gamepads, and `locale.js` contains the partial Spanish translations. `server.js` retains a separate match API for development; the current interface does not use it for multiplayer. GitHub Actions runs tests and checks the effects build on Node 20 and 22.
+The game logic is in `src/game.js`, the demo match rules are in `src/multiplayer.js` and `src/demo-opponent.js`, and the browser interface is in `src/app.js` and `src/online.js`. Settings and local progress live in `src/experience.js` and `src/progress.js`; `src/replay.js` validates and replays inputs, `src/controller.js` handles gamepads, `src/locale.js` contains the partial Spanish translations, and `src/effects.jsx` is the React lighting effect. `server.js` retains a separate match API for development; the current interface does not use it for multiplayer. GitHub Actions runs the build and tests on Node 22 and 24.
 
 ## Credits
 

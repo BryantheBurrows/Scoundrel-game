@@ -26,7 +26,7 @@ h1, h2, h3, p { margin: 0; }
 .topbar { min-height: 76px; padding: 14px clamp(20px, 4%, 64px); display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--panel); border-bottom: 1px solid var(--ink); }
 .brand { display: flex; align-items: center; gap: 12px; color: #242925; text-decoration: none; font: 700 22px/1 'Cinzel', Georgia, serif; }
 .brand small { display: block; margin-top: 6px; font: 700 8px/1.2 var(--sans); color: #68726c; }
-.brand-mark { width: 44px; height: 44px; flex: none; display: grid; place-items: center; position: relative; border: 1px solid #9a806a; color: #f0dfc0; background: linear-gradient(rgba(22, 23, 23, .72), rgba(22, 23, 23, .88)), url('assets/05_Goblin.jpg') center / 70px auto; box-shadow: inset 0 0 0 3px #1c1c1b, inset 0 0 0 4px #8f775e; font: 700 29px/1 'UnifrakturCook', Georgia, serif; text-shadow: 0 1px 3px #000; }
+.brand-mark { width: 44px; height: 44px; flex: none; display: grid; place-items: center; position: relative; border: 1px solid #9a806a; color: #f0dfc0; background: linear-gradient(rgba(22, 23, 23, .72), rgba(22, 23, 23, .88)), url('/assets/05_Goblin.jpg') center / 70px auto; box-shadow: inset 0 0 0 3px #1c1c1b, inset 0 0 0 4px #8f775e; font: 700 29px/1 'UnifrakturCook', Georgia, serif; text-shadow: 0 1px 3px #000; }
 .brand-mark span { position: absolute; right: -4px; bottom: -5px; display: grid; place-items: center; width: 14px; height: 14px; border: 1px solid #9a806a; background: #49282a; color: #f0dfc0; font: 9px/1 var(--sans); }
 .top-actions { display: flex; align-items: center; gap: 20px; }
 .text-button, .new-game { color: var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -75,7 +75,7 @@ h1, h2, h3, p { margin: 0; }
 .live-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--coral); }
 .topline-star { margin-left: 8px; color: var(--coral); }
 .room-section { position: relative; isolation: isolate; overflow: hidden; padding: 38px clamp(20px, 5%, 68px) 28px; color: #f8f2e7; background: #17191a; }
-.room-section::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(18, 19, 20, .95), rgba(31, 24, 27, .88), rgba(18, 19, 20, .94)), url('assets/05_Goblin.jpg') center / cover; }
+.room-section::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(18, 19, 20, .95), rgba(31, 24, 27, .88), rgba(18, 19, 20, .94)), url('/assets/05_Goblin.jpg') center / cover; }
 .room-section::after { content: ''; position: absolute; z-index: -1; inset: 12px; border: 1px solid rgba(220, 191, 142, .25); pointer-events: none; }
 .ambient-light, .battle-inner > .ambient-light { position: absolute; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; }
 .ambient-spotlight { position: absolute; top: -50%; left: -20%; width: 100%; height: 190%; opacity: .75; animation: haunted-light 16s ease-in-out infinite alternate; }
@@ -154,7 +154,7 @@ dialog::backdrop { background: rgba(15, 30, 25, .75); }
 .rules-grid p { margin-top: 6px; color: #53635a; font-size: 12px; }
 .choice-selected { border-color: #9c4a3e; background: #f0dfd5; }
 .battle-dialog { width: min(660px, calc(100% - 24px)); max-height: calc(100% - 24px); border: 1px solid #aa8b64; background: #17191a; color: #f5ead7; }
-.battle-inner { position: relative; padding: 28px clamp(20px, 5%, 40px); overflow: hidden; background: linear-gradient(rgba(18,19,20,.94), rgba(31,20,22,.92)), url('assets/05_Goblin.jpg') center / cover; text-align: center; }
+.battle-inner { position: relative; padding: 28px clamp(20px, 5%, 40px); overflow: hidden; background: linear-gradient(rgba(18,19,20,.94), rgba(31,20,22,.92)), url('/assets/05_Goblin.jpg') center / cover; text-align: center; }
 .battle-inner::before { content: ''; position: absolute; inset: 9px; border: 1px solid rgba(224,193,145,.35); pointer-events: none; }
 .battle-inner::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: repeating-linear-gradient(120deg, transparent 0 42px, rgba(151,47,45,.08) 43px 44px, transparent 45px 90px), linear-gradient(180deg, rgba(60,7,13,.78), rgba(11,10,12,.2) 55%, rgba(52,5,12,.84)); transition: opacity 1s ease; }
 .battle-dissolving .battle-inner::after, .battle-weapon-dissolving .battle-inner::after { opacity: 1; }
@@ -248,7 +248,7 @@ select:focus-visible { outline: 3px solid #ee9b56; outline-offset: 3px; }
 .online-layout { max-width: 1200px; margin: auto; }
 .online-topline { min-height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 5%, 68px); color: #53635a; font-size: 10px; font-weight: 700; }
 .online-stage { position: relative; isolation: isolate; overflow: hidden; min-height: 290px; padding: 40px clamp(20px, 5%, 68px); color: #f8f2e7; background: #17191a; }
-.online-stage::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(18,19,20,.96), rgba(31,24,27,.88)), url('assets/05_Goblin.jpg') center / cover; }
+.online-stage::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(18,19,20,.96), rgba(31,24,27,.88)), url('/assets/05_Goblin.jpg') center / cover; }
 .online-stage::after { content: ''; position: absolute; z-index: -1; inset: 12px; border: 1px solid rgba(220,191,142,.25); pointer-events: none; }
 .online-stage-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .online-stage h1 { margin-top: 12px; font: 48px/1.1 'MedievalSharp', Georgia, serif; }

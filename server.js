@@ -4,9 +4,10 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const rules = require('./multiplayer.js');
+const rules = require('./src/multiplayer.js');
 
 function createServer(options = {}) {
+  const staticRoot = options.staticRoot || path.join(__dirname, 'dist');
   const dataFile = options.dataFile || process.env.SCOUNDREL_DATA || path.join(__dirname, '.scoundrel-matches.json');
   const matches = fs.existsSync(dataFile) ? JSON.parse(fs.readFileSync(dataFile, 'utf8')) : {};
   const random = () => crypto.randomInt(0, 9000000) / 9000000;
@@ -77,11 +78,12 @@ function createServer(options = {}) {
       }
       if (request.method !== 'GET' && request.method !== 'HEAD') return respond(response, 404, { error: 'Not found.' });
       const file = pathname === '/' ? 'index.html' : pathname.slice(1);
-      const allowed = /^(index\.html|table\.css|game\.js|replay\.js|replay-ui\.js|sound\.js|progress\.js|analytics\.js|locale\.js|experience\.js|app\.js|multiplayer\.js|demo-opponent\.js|online\.js|controller\.js|effects\.bundle\.js|pwa\.js|service-worker\.js|manifest\.webmanifest|favicon\.svg|assets\/[a-zA-Z0-9_-]+\.(jpg|png))$/.test(file);
+      // Serve only the Vite build output (run `npm run build` first).
+      const allowed = /^(index\.html|service-worker\.js|manifest\.webmanifest|favicon\.svg|static\/[a-zA-Z0-9_.-]+\.(js|css)|assets\/[a-zA-Z0-9_-]+\.(jpg|png))$/.test(file);
       if (!allowed) return respond(response, 404, { error: 'Not found.' });
       const extension = path.extname(file);
       const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webmanifest': 'application/manifest+json; charset=utf-8' };
-      const content = fs.readFileSync(path.join(__dirname, file));
+      const content = fs.readFileSync(path.join(staticRoot, file));
       response.writeHead(200, { 'Content-Type': types[extension], 'X-Content-Type-Options': 'nosniff' });
       response.end(request.method === 'HEAD' ? undefined : content);
     } catch (error) {
