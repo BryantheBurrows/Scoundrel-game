@@ -50,7 +50,7 @@ The monster sets a hidden card and curse. The explorer can fight, earning 3 poin
 
 ## Publish On GitHub Pages
 
-The repository root is no longer the site: publish the `dist/` folder that `npm run build` creates, for example with a GitHub Actions Pages workflow. The build uses root-relative paths, so serve it from a domain root or set Vite's `base` to the repository path.
+`.github/workflows/pages.yml` builds the site with Vite's `base` set to the repository path and publishes `dist/` on every push to `main`. In the repository's **Settings > Pages**, the source must be **GitHub Actions**.
 
 Exclude `node_modules`, `dist`, `.DS_Store`, and `.scoundrel-matches.json` (which can contain private match credentials) from anything you upload manually. These are excluded by `.gitignore` when using Git.
 
