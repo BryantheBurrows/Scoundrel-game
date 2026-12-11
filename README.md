@@ -58,6 +58,10 @@ The included effects bundle and card artwork are static files and must remain al
 
 If uploading files manually, exclude `node_modules`, `.DS_Store`, and `.scoundrel-matches.json` (which can contain private match credentials). These are excluded by `.gitignore` when using Git.
 
+## Publish On Vercel
+
+Import the repository in Vercel and keep the defaults: `vercel.json` rebuilds `effects.bundle.js` and serves the game from the repository root, with the service worker and manifest uncached so updates reach players. `.vercelignore` leaves out the tests and the unused development server.
+
 ## Development
 
 Node.js is only needed to run the local server, tests, or rebuild the optional lighting effect. Use Node 20 or newer.
