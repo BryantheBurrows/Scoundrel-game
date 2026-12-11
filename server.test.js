@@ -33,13 +33,10 @@ test('invited players can play and resume a persisted private match', async (con
   const after = await send('/api/action', { type: 'explore', card: 1, boost: false, retreat: false }, guest);
   assert.equal(after.body.state.result.curse, 'weaken');
   assert.equal(after.body.state.phase, 'result');
-  assert.equal((await fetch(base + '/effects.bundle.js')).status, 200);
-  assert.equal((await fetch(base + '/multiplayer.js')).status, 200);
-  assert.equal((await fetch(base + '/demo-opponent.js')).status, 200);
-  assert.equal((await fetch(base + '/locale.js')).status, 200);
-  for (const script of ['analytics.js', 'controller.js', 'replay.js', 'replay-ui.js']) {
-    assert.equal((await fetch(`${base}/${script}`)).status, 200);
-  }
+  const page = await (await fetch(base + '/')).text();
+  const bundles = [...page.matchAll(/(?:src|href)="\/(static\/[^"]+)"/g)].map((match) => match[1]);
+  assert.ok(bundles.some((file) => file.endsWith('.js')));
+  for (const file of bundles) assert.equal((await fetch(`${base}/${file}`)).status, 200);
   assert.equal((await fetch(base + '/service-worker.js')).status, 200);
   const manifest = await fetch(base + '/manifest.webmanifest');
   assert.match(manifest.headers.get('content-type'), /application\/manifest\+json/);
@@ -51,4 +48,5 @@ test('invited players can play and resume a persisted private match', async (con
     assert.equal((await fetch(`${base}/assets/${image}`)).status, 200);
   }
   assert.equal((await fetch(base + '/server.js')).status, 404);
+  assert.equal((await fetch(base + '/src/game.js')).status, 404);
 });
